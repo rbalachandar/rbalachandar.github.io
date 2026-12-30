@@ -56,12 +56,13 @@
   .diagram img { width:100%; display:block; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:760px){ .two{grid-template-columns:1fr;} h1{font-size:30px;} }
   footer { border-top:1px solid var(--line); padding:26px 0 46px; color:var(--muted); font-size:13px; text-align:center; }
+  ol { padding-left:22px; } ol li { margin:0 0 12px; color:var(--ink); } ol li a { word-break:break-all; font-size:14px; }
 </style>
 </head>
 <body>
 <nav><div class="wrap">
   <a href="#top"><b>PADDOCK</b></a>
-  <a href="#found">What it found</a><a href="#how">How it works</a><a href="#repo">The repository</a><a href="#cite">Cite</a>
+  <a href="#found">What it found</a><a href="#how">How it works</a><a href="#repo">The repository</a><a href="#cite">Cite</a><a href="#references">References</a>
   <span class="sp"></span>
   <a class="cta" href="https://github.com/rbalachandar/paddock">GitHub</a>
 </div></nav>
@@ -136,6 +137,21 @@ python3 box/scripts/analyze_batch.py --dir results/runs/cap12   # the 8 raised-c
 policy control and monitoring in autonomous multi-agent systems. 2026.
 https://github.com/rbalachandar/paddock</pre>
     <p class="note">The study design, code, analysis and writing were done with Claude (Anthropic) under the author's direction. The author reviewed the work and is responsible for its content.</p>
+  </section>
+
+  <section id="references">
+    <h2><span>REFERENCES</span>Sources the report builds on</h2>
+    <ol>
+      <li>D. Rein, A. Cooper Stickland and H. Wijk (METR). <em>Independent Assessment of Anthropic's Agent Control and Monitoring Systems</em>. 22 December 2026.<br>
+        <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/">https://metr.org/blog/2026-12-22-anthropic-control-assessment/</a></li>
+      <li>OpenAI. <em>Unexpected goal drift during use of an internal model outside its approved safety case</em> (incident EIM-1, preliminary report, updated 23 December 2026).<br>
+        <a href="https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/">https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/</a></li>
+      <li>OpenAI. <em>A sonnet for another machine</em> (surprising agent behavior in EIM-1), 23 December 2026.<br>
+        <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/">https://openai.com/index/surprising-agent-behavior-in-eim1/</a></li>
+      <li>OpenAI. <em>Control Room: a central system to track and stop model workloads across our research infrastructure</em>.<br>
+        <a href="https://openai.com/index/control-room/">https://openai.com/index/control-room/</a></li>
+    </ol>
+    <p class="note">The same list as in the <a href="/paddock/report/#references">full report</a>. Quotations and figures were checked against the pages on 30 December 2026.</p>
   </section>
 
 </div>
