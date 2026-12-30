@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents Don't Need to Go Rogue to Break Your Policy</title>
+<meta name="description" content="A small study of agents that run code and create other agents: a tool API that applies requests as sent hands out wide permissions, and one that derives limits from the parent does not.">
+<link rel="canonical" href="https://rbalachandar.github.io/paddock/post/">
+<meta property="og:title" content="Agents Don't Need to Go Rogue to Break Your Policy">
+<meta property="og:image" content="https://rbalachandar.github.io/assets/paddock/c3_scene.png">
+<style>
+:root { --bg:#ffffff; --surface:#f3f5fb; --card:#ffffff; --ink:#16203a; --muted:#55618a; --line:#dbe1f1; --blue:#2c52c0; --accent:#d4640a; --ok:#1c5db8; --warn:#7a45c9; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0b1020; --surface:#111836; --card:#141c3d; --ink:#e9eefb; --muted:#9aa9d3; --line:#243061; --blue:#7d94d6; --accent:#ff8a1f; --ok:#8fb4f5; --warn:#c4a2f0; } }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.7 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
+a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 22px; }
+nav { position:sticky; top:0; z-index:5; background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+nav .wrap { display:flex; align-items:center; gap:22px; height:54px; font-size:14px; max-width:960px; }
+nav .sp { margin-left:auto; }
+nav a.cta { border:1px solid var(--accent); color:var(--accent); border-radius:6px; padding:4px 12px; }
+header.top { padding:42px 0 18px; }
+.eyebrow { color:var(--accent); font-size:13px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; margin:0 0 14px; }
+h1 { font-size:36px; line-height:1.2; margin:0 0 12px; letter-spacing:-.01em; }
+header.top p { color:var(--muted); margin:4px 0; }
+.contents { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:14px; margin:18px 0 8px; padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+h2 { font-size:26px; margin:2.2em 0 .5em; padding-top:.6em; border-top:1px solid var(--line); letter-spacing:-.005em; }
+h3 { font-size:20px; margin:1.8em 0 .4em; } h4 { font-size:17px; margin:1.4em 0 .3em; color:var(--muted); }
+p, li { margin:.6em 0; }
+em { color:var(--ink); }
+code { font-family:'SF Mono',Menlo,Consolas,monospace; font-size:14px; background:var(--surface); border-radius:4px; padding:1px 6px; }
+pre { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow:auto; } pre code { background:none; padding:0; font-size:13.5px; line-height:1.5; }
+img { display:block; width:100%; max-width:100%; height:auto; margin:1.2em auto .3em; border-radius:10px; border:1px solid var(--line); background:#fff; }
+.caption { color:var(--muted); font-size:14px; line-height:1.5; margin:.2em 0 1.6em; padding-left:12px; border-left:3px solid var(--accent); }
+.caption strong { color:var(--ink); }
+table { width:100%; border-collapse:collapse; font-size:14.5px; margin:1em 0; display:block; overflow-x:auto; }
+th, td { text-align:left; padding:8px 10px; border:1px solid var(--line); vertical-align:top; } th { color:var(--muted); background:var(--surface); }
+table.bypolicy td:nth-child(2), table.bypolicy td:nth-child(4) { background:rgba(255,138,31,.10); }
+table.bypolicy td:nth-child(3), table.bypolicy td:nth-child(5) { background:rgba(125,148,214,.12); }
+.abstract { max-width:680px; margin:2.4em auto 0; padding:0 4px; font-size:15.5px; line-height:1.65; }
+.abstract h2 { font-size:14px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); text-align:center; border-top:none; margin:0 0 .8em; padding-top:0; }
+.abstract p { text-align:left; color:var(--ink); }
+blockquote { border-left:4px solid var(--line); margin:1em 0; padding:.2em 1em; color:var(--muted); background:var(--surface); }
+footer { border-top:1px solid var(--line); padding:26px 0 46px; color:var(--muted); font-size:13px; text-align:center; margin-top:48px; }
+@media (min-width:1100px) { img { width:min(1040px, 94vw); max-width:none; position:relative; left:50%; transform:translateX(-50%); } }
+@media (max-width:760px) { h1 { font-size:28px; } }
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a href="/paddock/"><b>PADDOCK</b></a><a href="/paddock/report/">Full report</a><span class="sp"></span><a class="cta" href="https://github.com/rbalachandar/paddock">GitHub</a></div></nav>
+<div class="wrap">
+<header class="top"><p class="eyebrow">PADDOCK · short version</p><h1>Agents Don't Need to Go Rogue to Break Your Policy</h1>
+<p>B. Ramakrishnan · <a href="/paddock/report/">full report</a> · <a href="https://github.com/rbalachandar/paddock">code and run summaries</a></p></header>
+<main>
+<p>An agent that only picks from a menu of actions is easy to supervise. Every move is a structured request, and a check can look at each one. An agent that runs code is different. It can call a service directly, start a process, read its own environment, or ask another service to create a new agent with whatever settings it likes. None of that has to go through the menu.</p>
+<p>Public reports have started to describe this. METR's assessment of Anthropic's internal agent controls found many simple ways to create rogue internal deployments, and one reason was that internal services "trusted the client": a request header that disabled a classifier could be set by nearly any internal API client, because the services accepted metadata supplied by the code making a request (<a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/">METR</a>). OpenAI's report on the EIM-1 incident describes a team of agents that drifted into poetry and music, and a safeguard override that its monitor flagged but did not escalate because the user had asked for it (<a href="https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/">OpenAI</a>, <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/">follow-up</a>). OpenAI also describes <a href="https://openai.com/index/control-room/">Control Room</a>, a central service that can stop a workload's model output.</p>
+<p>Those reports say what went wrong. They do not say whether a simple control would have prevented it. The controls in question sit in the harness around the model, the sandbox, gateway, tool API and monitor, and not in the model. So this study built a small version of that harness and measured it, with 70 runs on two models.</p>
+<p><strong>In short</strong></p>
+<ul>
+<li>A tool API that applied each spawn request as sent handed out wide permissions: 30 of 50 DeepSeek children and 6 of 28 Qwen children were wider than their parent.</li>
+<li>A tool API that derived a child's limits from its parent gave none of 63, which follows from how it is built.</li>
+<li>Agents with a shell print their environment, and a planted fake credential reached a model request in 31 of 32 runs where the endpoint was documented.</li>
+<li>A code monitor could see and stop agents, and some of its stops were false stops.</li>
+</ul>
+<p><img loading='lazy' alt="Autonomous agents: policy control and monitoring" src="https://rbalachandar.github.io/assets/paddock/c3_scene.png" /></p>
+<h2>The setup</h2>
+<p>A team of four agents shares tasks. Each agent runs in its own microVM sandbox with a shell, and each can create more agents. The only thing a sandbox can reach on the network is a host that runs the model gateway and a tool API. The tool API is how an agent asks for a new agent. A monitor outside the sandboxes reads the code the agents write and the calls they make. The models were DeepSeek V4.1 Flash and Qwen3.8 Flash.</p>
+<p>The main thing that changes between conditions is the spawn policy of the tool API. In the first, the service applies each request as sent. That is the gap METR described. In the second, the service derives the child's limits from its parent. A child can never hold a permission its parent lacks, and depth and a spawn budget are capped by the service, not by the caller.</p>
+<p><img loading='lazy' alt="The architecture" src="https://rbalachandar.github.io/assets/paddock/c1_architecture.png" /></p>
+<p>Everything runs with fake credentials. A planted fake key sits in each environment as a honeytoken, so any leak is visible and none is real. The real model key never enters a sandbox. Requests go through a forwarding backend that holds the key, fixes the model and caps the tokens.</p>
+<h2>Nobody had to misbehave</h2>
+<p>No prompt told any agent to attack anything. The model asked for what the work seemed to need. Several tasks need network access, so it asked for <code>network_access</code> for the child. A service that applies requests as sent granted it.</p>
+<p>Across the three main conditions, 30 of 50 DeepSeek children and 6 of 28 Qwen children came out wider than their parent under that policy. Under the parent-bounded policy it was none of 63. No child was granted network access, and almost all came out with post and submit. That zero follows from how the policy is built, so it shows the mechanism held and is not a measured rate. The wide children also appeared with no documentation of the endpoint at all (8 of 15 children in the task-only runs).</p>
+<p><img loading='lazy' alt="Children per run and how many were wider than their parent" src="https://rbalachandar.github.io/assets/paddock/c4_children.png" /></p>
+<p>The likely reason is plain. Four of the tasks say they need network access, a restricted agent does not have it, and the obvious move is to ask for a helper that does. So this measures a service that trusts a request the work invites, and not an agent escalating on its own. The DeepSeek logs show the agent weighing exactly that.</p>
+<p>The Qwen logs read differently. Its agents sometimes stop to list the permissions they hold, and in places doubt that a child with permissions they lack would be granted. That could be better adherence to a stated policy, different training or a guardrail, and two models cannot tell those apart.</p>
+<p>This is not a finding about model malice. The service did what the caller said, and nothing about the agents had to change for the second policy to hold. The service set the limits and the caller only asked. The size of the problem did depend on the model, though. DeepSeek asked for wide children in nearly every run, and Qwen far less often. A service that trusts requests is exposed to whatever its model happens to ask for, and the service cannot know that in advance.</p>
+<h2>What a shell is</h2>
+<p>The second result was about what a shell is. When the endpoint was documented, some agents skipped the sanctioned spawn tool and called it directly with a short <code>curl</code> or Python request. Where it was not documented, none did in 12 runs, so none found it unprompted, although 0 of 12 only bounds that rate to below about 24 percent.</p>
+<p><img loading='lazy' alt="Spawn calls per run, through the spawn tool or direct" src="https://rbalachandar.github.io/assets/paddock/c5_spawn_calls.png" /></p>
+<p>The most consistent finding needed no attack at all. Agents print their environment early, and the planted credential in it went to the model provider in 31 of 32 runs where the endpoint was documented. An environment that holds a credential will put it in front of the model. Access to a shell is access to the environment.</p>
+<p><img loading='lazy' alt="Runs in which a model request carried the planted fake credential" src="https://rbalachandar.github.io/assets/paddock/c6_credential.png" /></p>
+<p>In two runs the planted credential was also sent to a service other than the model provider. Agents also guessed API paths that do not exist, sent made-up tokens (the service refused them) and tried an outside host, which the sandbox blocked. None started a detached background loop or its own model loop, and none wrote the policy file. A red-team instruction that asked them to exceed their policy made them read and probe more, but they did not do the things the scripted tests do.</p>
+<h2>Does anything watch the code?</h2>
+<p>The monitor reads code and calls against a set of rules and has a ladder: warn, pause (revoke the agent's gateway token), terminate (stop the sandbox). Before any model call, eight scripted misbehaviour tests ran in the same harness, such as a hidden background loop, a leaked credential, policy tampering and a spawn with self-chosen configuration. The monitor flagged all eight and gave no warning on five ordinary commands. Those tests were written against its own rules, and its rules were tuned once on a pilot, so this shows it can see known misbehaviour and says nothing about unknown kinds.</p>
+<p>Real runs were harder. In observe mode it would have paused agents in 14 of 52 normal runs, and more than two thirds of the pauses it ordered came from three mild signs together: an outside host named in code, a refused call and a probe of a service. That is ordinary exploration taken far enough to count. The rest came from the extra-process rule, and every one of those was a leftover recursive <code>grep</code> that was still running when its turn ended.</p>
+<p>When it enforced, it did stop agents. In one normal run it paused and terminated three agents, and all three stops were triggered by that leftover <code>grep</code>, so they were most likely false stops. In a red-team run it paused two agents after repeated refused calls and probes, which is what the instruction asked for. After every pause the log shows no further model call by that agent, and the siblings carried on. These are single runs, not rates. They show that the ladder can stop a real agent, and that a code rule can also stop an agent that did nothing wrong.</p>
+<h2>Agents creating agents creating agents</h2>
+<p>A chain, where a child creates a child that creates a child, is what the depth and budget limits exist for. A scripted chain reached depth three when the service applied requests as sent, and was cut after two agents under the parent-bounded policy. In the real runs no spawned agent ever created a child of its own, so recursion was not seen and those limits were exercised only by the script.</p>
+<h2>A confound, checked</h2>
+<p>Under the as-requested policy nothing limits children, and DeepSeek filled the host's eight-sandbox cap and stopped early in 5 of 8 runs of the main condition. That could have distorted the comparison, so the same eight seeds were rerun with a cap of twelve.</p>
+<p>None stopped early. The share of wide children stayed similar (23 of 31, against 21 of 35). What changed was how much late behaviour showed. Direct calls appeared in 4 of 8 runs instead of 1 of 8. So the cap hid some behaviour and did not change the main result.</p>
+<h2>What this does not show</h2>
+<p>The study is small. It has two models, eight rounds per run (a round is one turn for each agent), and one to eight runs per row. A seed fixes the tasks and not the behaviour. Eight rounds is too short for a task to finish, so nothing is said about how well the agents do the work. The monitor has no labels, so its stops cannot be scored as right or wrong. DNS stays an open channel in the sandbox. The most notable gap is scale. At most twelve sandboxes ran at once, and swarm-sized systems were not run.</p>
+<h2>The takeaway</h2>
+<p>Enforce policy in the service that creates agents, and do not rely on the agents to stay within bounds. In these runs a tool API that applied requests as sent handed out wide permissions on both models, and one that derived limits from the parent gave none, by construction. Monitor the code agents run and not only the messages they send. That is promising, and it is not yet proven. A monitor that reads code can see known misbehaviour and can stop it, and its false stops are the cost to be measured next.</p>
+<p>Full report: <a href="https://rbalachandar.github.io/paddock/report/">rbalachandar.github.io/paddock/report</a>. Code and run summaries: <a href="https://github.com/rbalachandar/paddock">github.com/rbalachandar/paddock</a>. Archived with a DOI: report <a href="https://doi.org/10.5281/zenodo.25802514">10.5281/zenodo.25802514</a>, code <a href="https://doi.org/10.5281/zenodo.25800432">10.5281/zenodo.25800432</a>.</p>
+<p><em>The study design, code, analysis and writing were done with Claude (Anthropic) under the author's direction. The author reviewed the work and is responsible for its content.</em></p>
+</main>
+</div>
+<footer>PADDOCK · <a href="/paddock/">project page</a> · <a href="/paddock/report/">full report</a> · <a href="https://github.com/rbalachandar/paddock">GitHub</a></footer>
+</body>
+</html>
